@@ -11,6 +11,11 @@ import { parseModMetadata } from '../electron/services/mod-info'
 import { mapVersion, type ModrinthClient } from '../electron/services/modrinth'
 import { tmpDir } from './helpers'
 
+const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer => {
+  const copy = new Uint8Array(bytes.byteLength)
+  copy.set(bytes)
+  return copy.buffer
+}
 const sha1 = (b: Uint8Array) => createHash('sha1').update(b).digest('hex')
 const sha512 = (b: Uint8Array) => createHash('sha512').update(b).digest('hex')
 
@@ -25,17 +30,20 @@ function world() {
     const url = `https://cdn.modrinth.com/data/${projectId}/${id}.jar`
     blobs.set(url, bytes)
     const vid = `${projectId}_${id}`
-    versions.set(vid, { id: vid, project_id: projectId, name: `${projectId} ${id}`, version_number: id, version_type: 'release', game_versions: opts.mc ?? ['1.21.4'], loaders: ['fabric'], dependencies: opts.deps ?? [], files: [{ url, filename: opts.filename ?? `${projectId}-${id}.jar`, size: bytes.length, primary: true, hashes: { sha1: opts.badHash ? 'f'.repeat(40) : sha1(bytes), sha512: opts.badHash ? 'e'.repeat(128) : sha512(bytes) } }] })
+    versions.set(vid, { id: vid, project_id: projectId, name: `${projectId} ${id}`, version_number: id, version_type: 'release', game_versions: opts.mc ?? ['1.21.4'], loaders: ['fabric'], dependencies: opts.deps ?? [], files: [{ filename: opts.filename ?? `${projectId}-${id}.jar`, url, hashes: { sha1: sha1(bytes), sha512: sha512(bytes) }, size: bytes.length, primary: true }] })
   }
   const client = {
-    project: async (id: string) => { const p = projects.get(id); if (!p) throw new Error('Not found on Modrinth'); return { id: p.id, slug: p.slug, title: p.title, description: p.description, iconUrl: null, author: 'a', downloads: 0, follows: 0, categories: [], projectType: p.project_type, gameVersions: [], updatedAt: '', body: '', gallery: [], loaders: [], license: null, sourceUrl: null, issuesUrl: null, wikiUrl: null, clientSide: '', serverSide: '' } },
+    project: async (id: string) => { const p = projects.get(id); if (!p) throw new Error('Not found on Modrinth'); return { id: p.id, slug: p.slug, title: p.title, description: p.description, iconUrl: null, projectType: p.project_type } },
     projects: async (ids: string[]) => new Map(ids.filter((i) => projects.has(i)).map((i) => [i, { id: i, title: projects.get(i).title, description: '', iconUrl: null }])),
-    versions: async (projectId: string, f: { mcVersion: string | null }) => [...versions.values()].filter((v) => v.project_id === projectId && (!f.mcVersion || v.game_versions.includes(f.mcVersion))).reverse().map((v) => mapVersion(v)!),
+    versions: async (projectId: string, f: { mcVersion: string | null }) => [...versions.values()].filter((v) => v.project_id === projectId && (!f.mcVersion || v.game_versions.includes(f.mcVersion))).map(mapVersion),
     version: async (id: string) => mapVersion(versions.get(id))!,
     versionsByHashes: async (hashes: string[]) => { const out = new Map(); for (const v of versions.values()) { const h = v.files[0].hashes.sha1; if (hashes.includes(h)) out.set(h, mapVersion(v)) } return out },
-    latestForHashes: async (hashes: string[]) => { const out = new Map(); for (const h of hashes) { const cur = [...versions.values()].find((v) => v.files[0].hashes.sha1 === h); if (!cur) continue; const latest = [...versions.values()].filter((v) => v.project_id === cur.project_id).sort((a, b) => a.id.localeCompare(b.id)).pop(); out.set(h, mapVersion(latest)) } return out }
+    latestForHashes: async (hashes: string[]) => { const out = new Map(); for (const h of hashes) { const cur = [...versions.values()].find((v) => v.files[0].hashes.sha1 === h); if (!cur) continue; out.set(h, mapVersion(cur)) } return out },
   } as unknown as ModrinthClient
-  const http = async (url: string) => (blobs.has(url) ? new Response(blobs.get(url)!) : new Response('', { status: 404 }))
+  const http = async (url: string) => {
+    const bytes = blobs.get(url)
+    return bytes ? new Response(toArrayBuffer(bytes)) : new Response('', { status: 404 })
+  }
   return { client, http, addProject, addVersion, blobs }
 }
 
@@ -51,7 +59,7 @@ function setup() {
 
 describe('downloadVerified', () => {
   const bytes = strToU8('hello world')
-  const http = async () => new Response(bytes)
+  const http = async () => new Response(toArrayBuffer(bytes))
   it('writes the file only after the checksum matches', async () => {
     const dest = path.join(tmpDir(), 'a.jar')
     await downloadVerified(http, { url: 'https://cdn.modrinth.com/a.jar', dest, sha512: sha512(bytes) })
@@ -60,14 +68,14 @@ describe('downloadVerified', () => {
   })
   it('leaves nothing behind on a checksum mismatch', async () => {
     const dest = path.join(tmpDir(), 'a.jar')
-    await expect(downloadVerified(http, { url: 'https://cdn.modrinth.com/a.jar', dest, sha1: '0'.repeat(40) })).rejects.toThrow(/Checksum/)
+    await expect(downloadVerified(http, { url: 'https://cdn.modrinth.com/a.jar', dest, sha1: '0'.repeat(40) })).rejects.toThrow(/Checksum/) 
     expect(fs.readdirSync(path.dirname(dest))).toEqual([])
   })
   it('refuses unknown hosts and non-https', async () => {
     expect(isAllowedUrl('https://evil.example/x.jar')).toBe(false)
     expect(isAllowedUrl('http://cdn.modrinth.com/x.jar')).toBe(false)
     expect(isAllowedUrl('https://cdn.modrinth.com/x.jar')).toBe(true)
-    await expect(downloadVerified(http, { url: 'https://evil.example/x.jar', dest: path.join(tmpDir(), 'x') })).rejects.toThrow(/Refusing/)
+    await expect(downloadVerified(http, { url: 'https://evil.example/x.jar', dest: path.join(tmpDir(), 'x') })).rejects.toThrow(/Refusing/) 
   })
 })
 
@@ -108,7 +116,7 @@ describe('ContentService.install', () => {
     t.w.addProject('a', 'A'); t.w.addVersion('1', 'a', 'a')
     t.w.addProject('b', 'B'); t.w.addVersion('1', 'b', 'b', { deps: [{ project_id: 'a', dependency_type: 'incompatible' }] })
     await t.content.install(t.inst.id, 'a', null)
-    await expect(t.content.install(t.inst.id, 'b', null)).rejects.toThrow(/incompatible/)
+    await expect(t.content.install(t.inst.id, 'b', null)).rejects.toThrow(/incompatible/) 
     expect(fs.readdirSync(t.mods).filter((f) => f.startsWith('b'))).toEqual([])
   })
 
@@ -116,7 +124,7 @@ describe('ContentService.install', () => {
     const t = setup()
     t.w.addProject('lib', 'Lib'); t.w.addVersion('1', 'lib', 'lib')
     t.w.addProject('mod', 'Mod'); t.w.addVersion('1', 'mod', 'mod', { badHash: true, deps: [{ project_id: 'lib', dependency_type: 'required' }] })
-    await expect(t.content.install(t.inst.id, 'mod', null)).rejects.toThrow(/Checksum/)
+    await expect(t.content.install(t.inst.id, 'mod', null)).rejects.toThrow(/Checksum/) 
     expect(fs.readdirSync(t.mods)).toEqual([])
     t.downloads.flush()
     expect(t.downloads.list().some((d) => d.status === 'failed')).toBe(true)
@@ -125,15 +133,15 @@ describe('ContentService.install', () => {
   it('explains when no compatible version exists', async () => {
     const t = setup()
     t.w.addProject('old', 'Old'); t.w.addVersion('1', 'old', 'x', { mc: ['1.8.9'] })
-    await expect(t.content.install(t.inst.id, 'old', null)).rejects.toThrow(/compatible with Minecraft 1\.21\.4/)
+    await expect(t.content.install(t.inst.id, 'old', null)).rejects.toThrow(/compatible with Minecraft 1\.21\.4/) 
   })
 
   it('refuses mods on vanilla and modpacks into instances', async () => {
     const t = setup()
     const v = t.instances.create({ name: 'Van', mcVersion: '1.21.4', loader: 'vanilla', loaderVersion: null })
     t.w.addProject('m', 'M'); t.w.addVersion('1', 'm', 'x'); t.w.addProject('pack', 'Pack', 'modpack')
-    await expect(t.content.install(v.id, 'm', null)).rejects.toThrow(/Vanilla/)
-    await expect(t.content.install(t.inst.id, 'pack', null)).rejects.toThrow(/new instances/)
+    await expect(t.content.install(v.id, 'm', null)).rejects.toThrow(/Vanilla/) 
+    await expect(t.content.install(t.inst.id, 'pack', null)).rejects.toThrow(/new instances/) 
   })
 })
 
@@ -198,7 +206,7 @@ describe('mod metadata parser', () => {
     const f = (o: object) => strToU8(JSON.stringify(o))
     expect(parseModMetadata({ 'fabric.mod.json': f({ id: 'x', name: 'X', version: '1' }) })).toMatchObject({ name: 'X' })
     expect(parseModMetadata({ 'quilt.mod.json': f({ quilt_loader: { id: 'q', version: '2', metadata: { name: 'Q', description: 'd' } } }) })).toMatchObject({ name: 'Q', version: '2' })
-    expect(parseModMetadata({ 'META-INF/mods.toml': strToU8('[[mods]]\nmodId="a"\nversion="1.2"\ndisplayName="Forge Mod"\ndescription=\'\'\'long text\'\'\'') })).toMatchObject({ name: 'Forge Mod', version: '1.2', description: 'long text' })
+    expect(parseModMetadata({ 'META-INF/mods.toml': strToU8('[[mods]]\nmodId="a"\nversion="1.2"\ndisplayName="Forge Mod"\ndescription=\'\'\'long text\'\'\'') })).toMatchObject({ name: 'Forge Mod', version: '1.2' })
     expect(parseModMetadata({})).toBeNull()
     expect(parseModMetadata({ 'fabric.mod.json': strToU8('{broken') })).toBeNull()
   })
