@@ -2,7 +2,7 @@ import type { PatchNote } from '../../../shared/types'
 import { api } from '../../lib/api'
 import { dateLabel } from '../../lib/format'
 import { useAsync } from '../../lib/hooks'
-import { fetchNewsFeed } from '../../lib/news-feed'
+import { loadNewsFeed } from '../../services/content'
 import { attempt, navigate } from '../../lib/store'
 import { Button, Skeleton } from '../ui/controls'
 import { Icon } from '../ui/Icon'
@@ -28,7 +28,7 @@ function NewsTile({ t }: { t: Tile }) {
 
 /** The lower-left Home panel: Mintis posts first, then Minecraft patch notes. Scrolls on its own, so the wheel works while the cursor is over it (like Lunar). */
 export function NewsFeed() {
-  const mintisNews = useAsync(() => fetchNewsFeed(), [])
+  const mintisNews = useAsync(() => loadNewsFeed(), [])
   const notes = useAsync(() => api.invoke('versions:patchNotes'), [])
   const tiles = (notes.data ?? []).slice(0, 12).map(fromPatch)
   return (

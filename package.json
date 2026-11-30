@@ -4,7 +4,7 @@
   "author": "Mintis",
   "description": "A premium Minecraft launcher with instances, loaders and an in-game client",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "MIT",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -43,8 +43,8 @@
     ],
     "publish": {
       "provider": "github",
-      "owner": "YOUR_GITHUB_USER",
-      "repo": "mintis-launcher"
+      "owner": "Mintixx",
+      "repo": "MintisDataBase"
     },
     "win": {
       "target": "nsis",

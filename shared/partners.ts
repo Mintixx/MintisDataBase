@@ -1,4 +1,5 @@
 import partnerConfig from '../Patneredserver.json'
+import { PARTNER_SERVERS_URL } from './config'
 
 /** Partner servers from Patneredserver.json, shared by the main process and UI. Order controls display order. */
 export interface PartnerServer {
@@ -53,7 +54,7 @@ export function parsePartnerServers(value: unknown): ReadonlyArray<PartnerServer
 }
 
 export const PARTNER_SERVERS = parsePartnerServers(partnerConfig)
-export const PARTNER_SERVERS_URL = 'https://raw.githubusercontent.com/Mintixx/MintisClientMessageMailHeader/refs/heads/main/Patneredserver.json'
+export { PARTNER_SERVERS_URL }
 
 /** Only plain host names (optionally with a valid :port) may be passed to the game as a join target. */
 export function isJoinableHost(v: unknown): v is string {

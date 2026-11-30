@@ -4,7 +4,8 @@ import type { MintisNewsPost } from '../../shared/news-feed'
 import { api } from '../lib/api'
 import { dateLabel } from '../lib/format'
 import { useAsync } from '../lib/hooks'
-import { fetchNewsFeed, resolveNewsImageUrl } from '../lib/news-feed'
+import { resolveNewsImageUrl } from '../lib/news-feed'
+import { loadNewsFeed } from '../services/content'
 import { Button, EmptyState, Skeleton } from '../components/ui/controls'
 import { Newspaper, RefreshCw } from '../components/ui/icon-set'
 import { NewsPostCard } from '../components/NewsPostCard'
@@ -30,7 +31,7 @@ function PatchCard({ n }: { n: PatchNote }) {
 export function News() {
   const [tab, setTab] = useState<Tab>('mintis')
   const [selectedPost, setSelectedPost] = useState<MintisNewsPost | null>(null)
-  const mintisNews = useAsync(() => fetchNewsFeed(), [])
+  const mintisNews = useAsync(() => loadNewsFeed(), [])
   const notes = useAsync(() => api.invoke('versions:patchNotes'), [])
   return (
     <div class="page page--news">

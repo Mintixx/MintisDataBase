@@ -1,3 +1,5 @@
+import { CONTENT_IMAGE_BASE, CONTENT_IMAGE_HOST } from './config'
+
 export interface MintisNewsPost {
   id: string
   title: string
@@ -10,7 +12,6 @@ export interface MintisNewsPost {
 }
 
 const MAX_POSTS = 100
-const IMAGE_BASE = 'https://raw.githubusercontent.com/'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -28,11 +29,11 @@ function optionalImage(value: unknown, field: string, index: number): string | u
   const image = requiredText(value, field, 2048)
   let url: URL
   try {
-    url = new URL(image, IMAGE_BASE)
+    url = new URL(image, CONTENT_IMAGE_BASE)
   } catch {
     throw new Error(`News post ${index + 1} has an invalid "${field}" URL.`)
   }
-  if (url.protocol !== 'https:' || url.hostname !== 'raw.githubusercontent.com') {
+  if (url.protocol !== 'https:' || url.hostname !== CONTENT_IMAGE_HOST) {
     throw new Error(`News post ${index + 1} images must be hosted on raw.githubusercontent.com.`)
   }
   return image

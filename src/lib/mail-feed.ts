@@ -1,14 +1,12 @@
 import { parseMailFeed, type LauncherMessage } from '../../shared/mail-feed'
 export { type LauncherMessage } from '../../shared/mail-feed'
 
-export const MAIL_FEED_URL =
-  'https://raw.githubusercontent.com/Mintixx/MintisClientMessageMailHeader/refs/heads/main/MintisMail.json'
-
-const MAX_FEED_SIZE = 256 * 1024
+import { CONTENT_IMAGE_HOST, MAIL_FEED_URL, MAX_FEED_SIZE } from '../../shared/config'
+export { MAIL_FEED_URL }
 
 export function resolveMailImageUrl(image: string): string {
   const url = new URL(image, MAIL_FEED_URL)
-  if (url.protocol !== 'https:' || url.hostname !== 'raw.githubusercontent.com') {
+  if (url.protocol !== 'https:' || url.hostname !== CONTENT_IMAGE_HOST) {
     throw new Error('Mail images must be hosted on raw.githubusercontent.com.')
   }
   return url.href

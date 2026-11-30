@@ -141,7 +141,7 @@ export function createServices(getWindow: () => BrowserWindow | null, send: <E e
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${new URL(PARTNER_SERVERS_URL).host}`)
     return res.text()
   })
-  const updater = new UpdaterService(app.isPackaged ? autoUpdater : null, app.isPackaged, (s) => send('updater:status', s))
+  const updater = new UpdaterService(app.isPackaged ? autoUpdater : null, app.isPackaged, (s) => send('updater:status', s), (m) => log.warn(m))
 
   return {
     logger,
