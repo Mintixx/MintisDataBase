@@ -1,6 +1,6 @@
 {
   "name": "mintis-launcher",
-  "productName": "MintisClient Launcher",
+  "productName": "Mintis",
   "author": "Mintis",
   "description": "A premium Minecraft launcher with instances, loaders and an in-game client",
   "private": true,
