@@ -9,13 +9,20 @@ export interface UpdaterLike {
   quitAndInstall(): void
 }
 
+/**
+ * Wraps electron-updater (GitHub Releases). electron-updater downloads the installer named in the release's
+ * `latest*.yml`, verifies its SHA-512 from that file and refuses to install on a mismatch or a missing entry.
+ * Every failure is reported as an `error` status; the running version is never touched.
+ * Updates replace the program files only: instances, saves, accounts and settings live in the user data folders.
+ */
 export class UpdaterService {
   private status: UpdateStatus
 
   constructor(
     private readonly updater: UpdaterLike | null,
     isPackaged: boolean,
-    private readonly onChange: (s: UpdateStatus) => void = () => {}
+    private readonly onChange: (s: UpdateStatus) => void = () => {},
+    private readonly log: (message: string) => void = () => {}
   ) {
     this.status = { state: 'idle', version: null, progress: null, message: '' }
     if (!updater || !isPackaged) {
@@ -33,6 +40,7 @@ export class UpdaterService {
 
   private set(patch: Partial<UpdateStatus>): void {
     this.status = { ...this.status, progress: null, ...patch }
+    if (this.status.state === 'error') this.log(`Update error: ${this.status.message}`)
     this.onChange(this.status)
   }
 

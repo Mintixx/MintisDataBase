@@ -1,0 +1,89 @@
+# UNTESTED: written without being able to run GitHub Actions. Try it with a throw-away tag first (see README).
+#
+# Push a tag like v2.1.0 and this workflow builds the installers on Windows, Linux and macOS,
+# writes SHA-256 checksums, and publishes everything to a GitHub Release in THIS repository.
+# The launcher's auto-updater reads that release. It only needs the built-in GITHUB_TOKEN: no secrets to add.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+          - os: ubuntu-latest
+            platform: linux
+          - os: macos-latest
+            platform: mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Tag must match package.json version
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$PKG" ]; then
+            echo "Tag v$TAG does not match package.json version $PKG. Bump the version, commit, and tag again."
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      # --publish never: the release job below publishes. latest*.yml (with each installer's SHA-512)
+      # is generated here by electron-builder and is what electron-updater verifies before installing.
+      - run: npx electron-builder --${{ matrix.platform }} --publish never
+
+      - name: SHA-256 checksums
+        run: node scripts/checksums.mjs release release/SHA256SUMS-${{ matrix.platform }}.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.platform }}
+          if-no-files-found: error
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.zip
+            release/*.AppImage
+            release/*.deb
+            release/*.rpm
+            release/*.blockmap
+            release/latest*.yml
+            release/SHA256SUMS-*.txt
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la assets
+          gh release create "$GITHUB_REF_NAME" assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Mintis ${GITHUB_REF_NAME#v}" \
+            --generate-notes

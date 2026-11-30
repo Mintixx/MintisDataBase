@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { activeAccount } from '../../lib/store'
-import { fetchMailFeed, resolveMailImageUrl, type LauncherMessage } from '../../lib/mail-feed'
+import { resolveMailImageUrl, type LauncherMessage } from '../../lib/mail-feed'
+import { loadMailFeed } from '../../services/content'
 import { orderMailMessages } from '../../../shared/mail-feed'
 import { Avatar } from '../ui/Avatar'
 import { Icon } from '../ui/Icon'
@@ -24,7 +25,7 @@ function MailInbox({ onCount }: { onCount: (count: number) => void }) {
     setLoading(true)
     setError(null)
     try {
-      const next = await fetchMailFeed()
+      const next = await loadMailFeed()
       setMessages(orderMailMessages(next))
       setSelected(null)
     } catch (reason) {

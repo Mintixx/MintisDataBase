@@ -127,6 +127,17 @@ export async function playOnServer(host: string): Promise<void> {
 
 export const isBusy = () => ['preparing', 'downloading', 'loader', 'java', 'assets', 'natives', 'patching', 'launching', 'running'].includes(game.value.phase)
 
+/** Startup check: silent on every failure and when up to date; one existing-style toast when a new version exists. */
+async function checkForUpdateQuietly(): Promise<void> {
+  try {
+    const status = await api.invoke('updater:check')
+    updater.value = status
+    if (status.state === 'available') toast('info', `Mintis ${status.version} is available. Open Settings to update.`, 8000)
+  } catch {
+    /* the Settings page still offers a manual check */
+  }
+}
+
 // ---------- bootstrap ----------
 export async function initStore(): Promise<void> {
   api.on('settings:changed', (s) => (settings.value = s))
@@ -158,6 +169,7 @@ export async function initStore(): Promise<void> {
   if (!instances.value.some((x) => x.id === selectedInstanceId.value) && i[0]) selectInstance(i[0].id)
   route.value = { page: s.launcher.startPage }
   ready.value = true
+  void checkForUpdateQuietly()
   void loadPartnerServers()
 
   // the wardrobe follows the active account
