@@ -21,7 +21,7 @@ const chunk = (type: string, data: Buffer) => {
   c.writeUInt32BE(crc(td))
   return Buffer.concat([len, td, c])
 }
-/** Builds a flat-colour RGBA PNG data URL. */
+/** Builds a flat-colour RGBA PNG data URL. A non-zero `noise` pads it with a 26 KB text chunk so it exceeds the 25 KB limit (a 64x64 image alone never can). */
 export function png(w: number, h: number, noise = 0): string {
   const ihdr = Buffer.alloc(13)
   ihdr.writeUInt32BE(w, 0)
@@ -30,7 +30,7 @@ export function png(w: number, h: number, noise = 0): string {
   ihdr[9] = 6
   const raw = Buffer.alloc((w * 4 + 1) * h)
   for (let i = 0; i < raw.length; i++) raw[i] = noise ? Math.floor(Math.random() * 256) : i % (w * 4 + 1) === 0 ? 0 : 200
-  const buf = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
+  const buf = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), ...(noise ? [chunk('tEXt', Buffer.alloc(26 * 1024, 1))] : []), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
   return `data:image/png;base64,${buf.toString('base64')}`
 }
 
