@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Hypixel",
+    "host": "mc.hypixel.net",
+    "tag": "Minigames",
+    "color": "#FFAA00"
+  },
+  {
+    "name": "CubeCraft",
+    "host": "play.cubecraft.net",
+    "tag": "Minigames",
+    "color": "#E8E8E8"
+  },
+  {
+    "name": "Wynncraft",
+    "host": "play.wynncraft.com",
+    "tag": "MMORPG",
+    "color": "#3FA34D"
+  },
+  {
+    "name": "Freshvanilla.eu",
+    "host": "freshvanilla.eu",
+    "tag": "Survival",
+    "color": "#3FA34D"
+  }
+]

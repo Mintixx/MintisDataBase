@@ -1,0 +1,101 @@
+/* MINTIS DESIGN TOKENS: flat near-black chrome, one orange accent, no gradients. */
+:root {
+  /* ---- surfaces ---- */
+  --bg: #0b0b0c;
+  --panel: #0e0e10;
+  --card: #151517;
+  --card-2: #1b1b1e;
+  --surface-1: var(--panel);
+  --surface-2: var(--card);
+  --surface-3: var(--card-2);
+  --surface-4: #2a2a2e;
+  --glass: color-mix(in srgb, var(--bg) 80%, transparent);
+  --glass-hi: color-mix(in srgb, var(--card) 90%, transparent);
+  --glass-strong: color-mix(in srgb, var(--bg) 92%, transparent);
+  --blur: blur(14px);
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.14);
+  --edge: rgb(255 255 255 / 0.08);
+
+  /* ---- text ---- */
+  --text: #f2f2f2;
+  --text-dim: #a9a9ad;
+  --text-faint: #6e6e74;
+
+  /* ---- accent (warm orange; Settings → Appearance overrides it at runtime) ---- */
+  --accent: #ff8a1f;
+  --accent-top: var(--accent);
+  --accent-bottom: var(--accent);
+  --accent-hover: color-mix(in srgb, var(--accent) 86%, white);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 40%, transparent);
+  --accent-glow: color-mix(in srgb, var(--accent) 30%, transparent);
+  --accent-ink: #140a00;
+
+  /* ---- launch button (default = green; change these four to recolour it everywhere) ---- */
+  --launch-top: #3ddc7e;
+  --launch-bottom: #1fb858;
+  --launch-edge: rgb(205 255 224 / 0.55);
+  --launch-glow: rgb(46 214 112 / 0.3);
+  --launch-ink: #fff;
+  --acct-ink: #fff;
+
+  /* ---- signed-in pill (title bar) ---- */
+  --acct-top: color-mix(in srgb, var(--accent) 80%, white);
+  --acct-bottom: var(--accent);
+
+  /* ---- status ---- */
+  --success: #3ddc84;
+  --danger: #f87171;
+  --warn: #fbbf24;
+  --info: #7dd3fc;
+
+  /* ---- shape ---- */
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 11px;
+  --r-lg: 14px;
+  --r-xl: 16px;
+  --r-hero: 18px;
+
+  /* ---- type ---- */
+  --font-ui: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+  --font-display: var(--font-ui);
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+
+  /* ---- layout (designed on a 1280 x 800 canvas, see App.tsx) ---- */
+  --z: 1;
+  --titlebar-h: 68px;
+  --sidebar-w: 84px;
+  --side-col-w: 300px;
+  --gutter: clamp(20px, 3.2vw, 44px);
+
+  /* ---- motion ---- */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur: 150ms;
+
+  color-scheme: dark;
+}
+
+[data-reduce-motion='true'] {
+  --dur-fast: 0ms;
+  --dur: 0ms;
+}
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

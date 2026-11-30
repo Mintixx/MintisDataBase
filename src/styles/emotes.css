@@ -1,0 +1,90 @@
+/* =====================================================================================================
+   EMOTES for the 3D skin. Arms are wrapped in `.limb` elements pivoting at the shoulder; `.limb--r` is the character's right arm
+   (screen left), `.limb--l` the left one. rotateZ raises an arm sideways (positive = right arm outward), rotateX swings it forward.
+   Duration comes from --emo-ms (set by PlayerModel from the EMOTES list).
+   ===================================================================================================== */
+.skin3d[data-emote] .limb { animation-duration: var(--emo-ms, 1800ms); animation-timing-function: ease-in-out; animation-fill-mode: both; }
+.skin3d[data-emote] { animation-duration: var(--emo-ms, 1800ms); animation-timing-function: ease-in-out; animation-fill-mode: both; }
+
+/* wave: right arm up, wrist-wave three times */
+.skin3d[data-emote='wave'] .limb--r { animation-name: emo-wave; }
+@keyframes emo-wave {
+  0%, 100% { transform: none; }
+  16% { transform: rotateZ(150deg); }
+  30% { transform: rotateZ(128deg); }
+  44% { transform: rotateZ(158deg); }
+  58% { transform: rotateZ(128deg); }
+  72% { transform: rotateZ(158deg); }
+  86% { transform: rotateZ(120deg); }
+}
+.skin3d[data-emote='wave'] { animation-name: emo-lean; }
+@keyframes emo-lean { 0%, 100% { transform: none; } 20%, 80% { transform: rotateZ(-3deg); } }
+
+/* hype: both arms up, hop twice */
+.skin3d[data-emote='hype'] .limb--r { animation-name: emo-hype-r; }
+.skin3d[data-emote='hype'] .limb--l { animation-name: emo-hype-l; }
+.skin3d[data-emote='hype'] { animation-name: emo-hop; }
+@keyframes emo-hype-r { 0%, 100% { transform: none; } 18%, 82% { transform: rotateZ(168deg); } 40% { transform: rotateZ(150deg); } 60% { transform: rotateZ(170deg); } }
+@keyframes emo-hype-l { 0%, 100% { transform: none; } 18%, 82% { transform: rotateZ(-168deg); } 40% { transform: rotateZ(-150deg); } 60% { transform: rotateZ(-170deg); } }
+@keyframes emo-hop { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-16px); } 45% { transform: translateY(0); } 70% { transform: translateY(-16px); } 88% { transform: translateY(0); } }
+
+/* clap: arms forward, hands meeting */
+.skin3d[data-emote='clap'] .limb--r { animation-name: emo-clap-r; }
+.skin3d[data-emote='clap'] .limb--l { animation-name: emo-clap-l; }
+@keyframes emo-clap-r { 0%, 100% { transform: none; } 12% { transform: rotateX(82deg) rotateZ(-24deg); } 24% { transform: rotateX(82deg) rotateZ(-4deg); } 36% { transform: rotateX(82deg) rotateZ(-24deg); } 48% { transform: rotateX(82deg) rotateZ(-4deg); } 60% { transform: rotateX(82deg) rotateZ(-24deg); } 72% { transform: rotateX(82deg) rotateZ(-4deg); } 88% { transform: rotateX(82deg) rotateZ(-20deg); } }
+@keyframes emo-clap-l { 0%, 100% { transform: none; } 12% { transform: rotateX(82deg) rotateZ(24deg); } 24% { transform: rotateX(82deg) rotateZ(4deg); } 36% { transform: rotateX(82deg) rotateZ(24deg); } 48% { transform: rotateX(82deg) rotateZ(4deg); } 60% { transform: rotateX(82deg) rotateZ(24deg); } 72% { transform: rotateX(82deg) rotateZ(4deg); } 88% { transform: rotateX(82deg) rotateZ(20deg); } }
+
+/* dance: arms alternate overhead while the body sways and bobs */
+.skin3d[data-emote='dance'] .limb--r { animation-name: emo-dance-r; animation-iteration-count: 3; }
+.skin3d[data-emote='dance'] .limb--l { animation-name: emo-dance-l; animation-iteration-count: 3; }
+.skin3d[data-emote='dance'] { animation-name: emo-sway; }
+@keyframes emo-dance-r { 0%, 100% { transform: rotateZ(155deg); } 50% { transform: rotateZ(30deg); } }
+@keyframes emo-dance-l { 0%, 100% { transform: rotateZ(-30deg); } 50% { transform: rotateZ(-155deg); } }
+@keyframes emo-sway {
+  0%, 100% { transform: none; }
+  12% { transform: translateY(-8px) rotateY(14deg) rotateZ(3deg); }
+  25% { transform: translateY(0) rotateY(0); }
+  37% { transform: translateY(-8px) rotateY(-14deg) rotateZ(-3deg); }
+  50% { transform: translateY(0) rotateY(0); }
+  62% { transform: translateY(-8px) rotateY(14deg) rotateZ(3deg); }
+  75% { transform: translateY(0) rotateY(0); }
+  87% { transform: translateY(-8px) rotateY(-14deg) rotateZ(-3deg); }
+}
+
+/* spin: one full turn with arms slightly out */
+.skin3d[data-emote='spin'] .limb--r { animation-name: emo-out-r; }
+.skin3d[data-emote='spin'] .limb--l { animation-name: emo-out-l; }
+.skin3d[data-emote='spin'] { animation-name: emo-spin; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+@keyframes emo-spin { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+@keyframes emo-out-r { 0%, 100% { transform: none; } 20%, 80% { transform: rotateZ(48deg); } }
+@keyframes emo-out-l { 0%, 100% { transform: none; } 20%, 80% { transform: rotateZ(-48deg); } }
+
+/* Lean toward the launch button and press it with the left hand. */
+.skin3d[data-emote='launch-ready'] { animation-name: emo-launch-lean; animation-duration: 380ms; }
+@keyframes emo-launch-lean { from { transform: none; } to { transform: translateY(3px) rotateX(3deg); } }
+.skin3d[data-emote='launch-ready'] .limb--l { animation-name: emo-launch-ready; animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1); }
+@keyframes emo-launch-ready { from { transform: none; } to { transform: rotateZ(52deg) rotateX(28deg); } }
+.skin3d[data-emote='launch-smash'] { animation-name: emo-launch-bend-smash; animation-duration: 760ms; animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1); }
+@keyframes emo-launch-bend-smash {
+  0%, 22%, 100% { transform: translateY(3px) rotateX(3deg); }
+  45% { transform: translateY(9px) rotateX(6deg); }
+  53% { transform: translateY(4px) rotateX(2deg); }
+  64% { transform: translateY(5px) rotateX(4deg); }
+}
+.skin3d[data-emote='launch-smash'] .limb--l { animation-name: emo-launch-smash; animation-duration: 760ms; animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1); }
+@keyframes emo-launch-smash {
+  0%, 22%, 100% { transform: rotateZ(52deg) rotateX(28deg); }
+  34% { transform: rotateZ(64deg) rotateX(32deg); }
+  48% { transform: rotateZ(4deg) rotateX(28deg); }
+  55% { transform: rotateZ(-3deg) rotateX(28deg); }
+  68% { transform: rotateZ(20deg) rotateX(28deg); }
+}
+.skin3d:not([data-emote]) .limb { transition: transform 180ms ease-out; }
+
+/* ---------- emote picker on the hero ---------- */
+.emotes { position: absolute; left: 14px; top: 18px; z-index: 5; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; background: rgb(0 0 0 / 0.5); border: 1px solid var(--line); backdrop-filter: blur(10px); }
+.emotes__label { padding: 0 4px 2px; font: 800 9px/1 var(--font-ui); letter-spacing: 0.14em; color: var(--text-dim); }
+.emote { height: 30px; padding: 0 12px; display: flex; align-items: center; justify-content: flex-start; border-radius: 9px; color: var(--text-dim); font: 700 12px/1 var(--font-ui); text-align: left; transition: background var(--dur-fast), color var(--dur-fast); }
+.emote:hover { background: rgb(255 255 255 / 0.09); color: #fff; }
+.emote[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .skin3d[data-emote], .skin3d[data-emote] .limb { animation: none !important; } }

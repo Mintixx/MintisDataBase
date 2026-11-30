@@ -1,0 +1,76 @@
+/* =====================================================================================================
+   SHELL: frameless window. Header + sidebar are ONE black piece (an upside-down L); the page sits in the corner it leaves.
+   Designed on 1280 x 800, the whole shell is zoomed by --z.
+   ===================================================================================================== */
+.shell {
+  position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate;
+  zoom: var(--z); width: calc(100vw / var(--z)); height: calc(100vh / var(--z));
+  background: var(--bg); border: 1px solid rgb(255 255 255 / 0.08); border-radius: 18px;
+}
+.body { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; }
+
+/* ---------- header (68px) ---------- */
+.titlebar { position: relative; z-index: 30; flex: none; height: var(--titlebar-h); display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 24px; -webkit-app-region: drag; }
+.titlebar button, .titlebar .menu, .titlebar .qp { -webkit-app-region: no-drag; }
+.titlebar--mac { padding-left: 80px; }
+.brand { flex: none; height: var(--titlebar-h); padding: 0; display: flex; align-items: center; justify-content: flex-start; gap: 12px; border-radius: 8px; transform: translateY(5px); }
+.brand img { flex: none; display: block; }
+.brand__name { color: var(--text); font: 800 14px/1 var(--font-ui); letter-spacing: 0.14em; white-space: nowrap; }
+.titlebar__right { display: flex; align-items: center; gap: 8px; }
+
+.qp { position: absolute; left: 50%; top: 8px; translate: -50% 0; width: min(570px, calc(100% - 500px)); height: calc(var(--titlebar-h) - 16px); min-width: 0; padding: 0 10px; display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.qp__hover-name { position: absolute; z-index: 90; top: calc(100% + 8px); translate: -50% 0; max-width: 220px; overflow: hidden; padding: 6px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--line-strong); color: var(--text); font: 700 11px/1 var(--font-ui); text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); pointer-events: none; animation: tip-in 0.16s 0.12s var(--ease-out) both; }
+.qp__label { height: 28px; padding: 0 8px 0 5px; margin-right: 2px; display: inline-flex; align-items: center; gap: 6px; border-right: 1px solid var(--line); color: var(--text-dim); font: 800 9px/1 var(--font-ui); letter-spacing: 0.08em; white-space: nowrap; }
+.qp__servers { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.qp__servers::-webkit-scrollbar { display: none; }
+.qp__tile { position: relative; flex: none; width: 36px; height: 34px; padding: 3px; display: grid; place-items: center; overflow: visible; border-radius: 7px; background: transparent; color: var(--tile-ink, #fff); transition: transform var(--dur), background var(--dur), filter var(--dur); }
+.qp__tile:hover { background: rgb(255 255 255 / 0.08); transform: translateY(-1px); filter: brightness(1.12); }
+.qp__tile:disabled, .qp__manage:disabled, .mail-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.qp__tile img, .qp__mark { flex: none; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 5px; object-fit: cover; image-rendering: pixelated; }
+.qp__mark { background: var(--accent); color: var(--accent-ink); font: 800 9px/1 var(--font-ui); }
+.qp__manage { flex: none; width: 28px; height: 30px; display: grid; place-items: center; border-radius: 7px; color: var(--text-dim); }
+.qp__manage:hover { background: rgb(255 255 255 / 0.08); color: var(--text); }
+
+.acct { position: relative; translate: -4px 0; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 13px 0 6px; border-radius: 10px; color: var(--acct-ink); background: linear-gradient(180deg, var(--acct-top), var(--acct-bottom)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.3); transition: filter var(--dur), transform var(--dur-fast); }
+.acct:hover { filter: brightness(1.07); }
+.acct:active { transform: scale(0.985); }
+.acct .avatar { border-radius: 8px; background: rgb(0 0 0 / 0.28); }
+.acct__who { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+.acct__who small { font: 700 italic 8px/1 var(--font-ui); letter-spacing: 0.04em; color: rgb(255 255 255 / 0.85); }
+.acct__name { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 13px/1 var(--font-ui); letter-spacing: 0.02em; text-transform: uppercase; text-shadow: 0 1px 0 rgb(0 0 0 / 0.18); }
+.acct--out { height: 42px; padding: 0 15px; gap: 8px; font: 800 12px/1 var(--font-ui); }
+
+.mail-btn, .discord-btn { position: relative; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: var(--card-2); border: 1px solid var(--line); color: var(--text); transition: background var(--dur), border-color var(--dur), color var(--dur); }
+.mail-btn:hover, .mail-btn[aria-expanded='true'], .discord-btn:hover { background: var(--surface-4); border-color: var(--line-strong); }
+.mail-btn__count { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; display: grid; place-items: center; border-radius: 9px; background: var(--accent); color: var(--accent-ink); border: 2px solid var(--bg); font: 800 9px/1 var(--font-ui); }
+
+.wc { display: flex; align-items: center; }
+.wc__btn { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; color: var(--text-dim); transition: background var(--dur), color var(--dur); }
+.wc__btn:hover { background: rgb(255 255 255 / 0.08); color: var(--text); }
+.wc__btn--close:hover { background: #e5484d; color: #fff; }
+
+/* ---------- sidebar (84px; 68 x 58 items) ---------- */
+.side { flex: none; width: var(--sidebar-w); height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 25px 0 12px; }
+.side__item { position: relative; width: 68px; height: 58px; border-radius: 14px; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: var(--text-faint); transition: background var(--dur), color var(--dur); }
+.side__item span { font: 700 9px/1 var(--font-ui); letter-spacing: 0.08em; }
+.side__item:hover { background: rgb(255 255 255 / 0.05); color: var(--text-dim); }
+.side__item:disabled { opacity: 0.35; cursor: not-allowed; }
+.side__item[aria-current='page'] { background: var(--card-2); color: #fff; }
+.side__item[aria-current='page'] .icon { color: var(--accent); }
+.side__item[aria-current='page']::before { content: ''; position: absolute; left: -8px; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.side__spacer { flex: 1; }
+.side__ver { font: 700 8px/1 var(--font-ui); letter-spacing: 0.12em; color: var(--text-faint); padding-bottom: 2px; }
+
+/* ---------- the page area: rounded, with the blurred dark scene behind every page ---------- */
+.view { position: relative; flex: 1; min-width: 0; margin: 0; border: 1px solid var(--line); border-right: 0; border-bottom: 0; border-radius: 22px 0 0 0; overflow: hidden; background: #000; }
+.view__bg { position: absolute; inset: -40px; background: var(--wall, none) center / cover; filter: blur(22px) brightness(1.7); opacity: 0.6; pointer-events: none; }
+
+/* ---------- tooltips / menus keep the dark flat look ---------- */
+.menu { background: var(--card); border: 1px solid var(--line-strong); box-shadow: 0 12px 32px rgb(0 0 0 / 0.55); }
+[data-tip] { position: relative; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after {
+  content: attr(data-tip); position: absolute; z-index: 90; top: calc(100% + 8px); left: 50%; translate: -50% 0; white-space: nowrap; pointer-events: none;
+  padding: 6px 10px; border-radius: 8px; font: 700 11px/1 var(--font-ui); color: var(--text); background: var(--card); border: 1px solid var(--line-strong);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); animation: tip-in 0.16s 0.12s var(--ease-out) both;
+}
+@keyframes tip-in { from { opacity: 0; transform: translateY(4px); } }

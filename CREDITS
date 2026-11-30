@@ -1,0 +1,11 @@
+Mintis is built on:
+
+- EML Template (MIT) by GoldFrite – original launcher template this project started from. See LICENSE.
+- eml-lib (MIT) – Microsoft authentication, game download/launch and loader installation.
+- Modrinth API – content discovery and downloads (https://docs.modrinth.com).
+- Mojang / Fabric / Quilt / Forge / NeoForge metadata services.
+- Lucide icons (ISC), Inter and Space Grotesk fonts (SIL OFL) – bundled locally.
+- Preact, skinview3d, marked, DOMPurify, fflate, Electron.
+
+All artwork (logo, icons) was created for Mintis. The template's original background and news
+images were removed (one was licensed CC BY-ND, which does not permit derivatives).

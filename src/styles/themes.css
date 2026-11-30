@@ -1,0 +1,44 @@
+/* THEMES: each block only swaps tokens (surfaces, accent, launch button, signed-in pill). `mintis` is the default and lives in tokens.css.
+   Add a theme = add a block here + one entry in src/lib/themes.ts. */
+[data-theme='midnight'] {
+  --bg: #070a10; --panel: #0a0f17; --card: #0f1621; --card-2: #162030; --surface-4: #243149;
+  --accent: #4c8dff;
+  --launch-top: #5b9bff; --launch-bottom: #2f6ee6; --launch-edge: color-mix(in srgb, #5b9bff 40%, white 60%); --launch-glow: color-mix(in srgb, #2f6ee6 38%, transparent); --launch-ink: #fff;
+  --acct-ink: #fff;
+}
+[data-theme='forest'] {
+  --bg: #080c09; --panel: #0b100c; --card: #111812; --card-2: #18221a; --surface-4: #27342a;
+  --accent: #3ddc84;
+  --launch-top: #3ddc7e; --launch-bottom: #1fb858; --launch-edge: color-mix(in srgb, #3ddc7e 40%, white 60%); --launch-glow: color-mix(in srgb, #1fb858 38%, transparent); --launch-ink: #fff;
+  --acct-ink: #fff;
+}
+[data-theme='sakura'] {
+  --bg: #0f0a0c; --panel: #140d10; --card: #1a1115; --card-2: #24171d; --surface-4: #3a2630;
+  --accent: #ff6fa5;
+  --launch-top: #ff86b3; --launch-bottom: #e5508a; --launch-edge: color-mix(in srgb, #ff86b3 40%, white 60%); --launch-glow: color-mix(in srgb, #e5508a 38%, transparent); --launch-ink: #fff;
+  --acct-ink: #fff;
+}
+[data-theme='violet'] {
+  --bg: #0a080f; --panel: #0f0b16; --card: #15101e; --card-2: #1d162a; --surface-4: #30264a;
+  --accent: #a66bff;
+  --launch-top: #b388ff; --launch-bottom: #8450e6; --launch-edge: color-mix(in srgb, #b388ff 40%, white 60%); --launch-glow: color-mix(in srgb, #8450e6 38%, transparent); --launch-ink: #fff;
+  --acct-ink: #fff;
+}
+[data-theme='crimson'] {
+  --bg: #0d0808; --panel: #130b0b; --card: #1a1010; --card-2: #241717; --surface-4: #392525;
+  --accent: #ff4d4d;
+  --launch-top: #ff6464; --launch-bottom: #d93636; --launch-edge: color-mix(in srgb, #ff6464 40%, white 60%); --launch-glow: color-mix(in srgb, #d93636 38%, transparent); --launch-ink: #fff;
+  --acct-ink: #fff;
+}
+[data-theme='gold'] {
+  --bg: #0c0a06; --panel: #120f08; --card: #19150d; --card-2: #231d12; --surface-4: #393020;
+  --accent: #ffc83d;
+  --launch-top: #ffd35c; --launch-bottom: #e8a812; --launch-edge: color-mix(in srgb, #ffd35c 40%, white 60%); --launch-glow: color-mix(in srgb, #e8a812 38%, transparent); --launch-ink: #1a1200;
+  --acct-ink: #1a1200;
+}
+[data-theme='aqua'] {
+  --bg: #060d0e; --panel: #0a1315; --card: #0f1a1c; --card-2: #162528; --surface-4: #243a3e;
+  --accent: #2dd4d0;
+  --launch-top: #4fe3df; --launch-bottom: #16aeaa; --launch-edge: color-mix(in srgb, #4fe3df 40%, white 60%); --launch-glow: color-mix(in srgb, #16aeaa 38%, transparent); --launch-ink: #031817;
+  --acct-ink: #031817;
+}

@@ -1,0 +1,144 @@
+{
+  "name": "mintis-launcher",
+  "productName": "Mintis",
+  "author": "Mintis",
+  "description": "A premium Minecraft launcher with instances, loaders and an in-game client",
+  "private": true,
+  "version": "2.0.0",
+  "license": "MIT",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "build:brand": "node scripts/build-brand.mjs",
+    "build": "tsc -b && vite build",
+    "release:win": "npm run build && electron-builder --win",
+    "release:mac": "npm run build && electron-builder --mac",
+    "release:lin": "npm run build && electron-builder --linux",
+    "build:client": "node scripts/build-client.mjs"
+  },
+  "build": {
+    "appId": "com.mintis.launcher",
+    "productName": "Mintis",
+    "copyright": "Copyright \u00a9 2026 Mintis",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist",
+      "dist-electron",
+      "package.json",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
+      "!**/node_modules/.bin",
+      "!**/*.{iml,o,hprof,orig,pyc,pyo,rbc,swp,csproj,sln,xproj}",
+      "!.editorconfig",
+      "!**/._*",
+      "!**/{.DS_Store,.git,.hg,.svn,CVS,RCS,SCCS,.gitignore,.gitattributes}",
+      "!**/{__pycache__,thumbs.db,.flowconfig,.idea,.vs,.nyc_output}",
+      "!**/{appveyor.yml,.travis.yml,circle.yml}",
+      "!**/{npm-debug.log,yarn.lock,.yarn-integrity,.yarn-metadata.json}"
+    ],
+    "publish": {
+      "provider": "github",
+      "owner": "YOUR_GITHUB_USER",
+      "repo": "mintis-launcher"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mintis",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "uninstallDisplayName": "Mintis"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.games",
+      "icon": "build/icon.icns",
+      "darkModeSupport": true,
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "${productName}-${version}.${ext}"
+    },
+    "dmg": {
+      "iconSize": 100,
+      "contents": [
+        {
+          "x": 130,
+          "y": 190
+        },
+        {
+          "x": 410,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 540,
+        "height": 380
+      }
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "icon": "build/icon.png",
+      "category": "Game",
+      "description": "A premium Minecraft launcher with instances, loaders and an in-game client",
+      "artifactName": "${productName}-${version}.${ext}"
+    },
+    "extraResources": [
+      {
+        "from": "client-dist",
+        "to": "client",
+        "filter": [
+          "mintis-client.jar"
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "@fontsource/poppins": "^5.2.0",
+    "@preact/signals": "^2.11.4",
+    "dompurify": "^3.4.2",
+    "electron-log": "^5.4.3",
+    "electron-updater": "^6.8.3",
+    "eml-lib": "^2.3.5",
+    "fflate": "^0.8.3",
+    "marked": "^18.0.3",
+    "preact": "^11.2.0",
+    "reicon": "^1.2.5",
+    "skinview3d": "^3.4.1"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/dompurify": "^3.0.5",
+    "electron": "^41.5.0",
+    "electron-builder": "^26.8.1",
+    "png2icons": "^2.0.1",
+    "prettier": "^3.8.3",
+    "sass-embedded": "^1.99.0",
+    "sharp": "^0.35.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.10",
+    "vite-plugin-electron": "^0.29.1",
+    "vitest": "^5.1.1"
+  }
+}
