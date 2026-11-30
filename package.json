@@ -43,8 +43,8 @@
     ],
     "publish": {
       "provider": "github",
-      "owner": "YOUR_GITHUB_USER",
-      "repo": "mintis-launcher"
+      "owner": "Mintixx",
+      "repo": "MintisDataBase"
     },
     "win": {
       "target": "nsis",

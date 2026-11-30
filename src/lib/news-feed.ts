@@ -1,14 +1,12 @@
 import { parseNewsFeed, type MintisNewsPost } from '../../shared/news-feed'
 export { type MintisNewsPost } from '../../shared/news-feed'
 
-export const NEWS_FEED_URL =
-  'https://raw.githubusercontent.com/Mintixx/MintisClientMessageMailHeader/refs/heads/main/MintisNews.json'
-
-const MAX_FEED_SIZE = 256 * 1024
+import { CONTENT_IMAGE_HOST, MAX_FEED_SIZE, NEWS_FEED_URL } from '../../shared/config'
+export { NEWS_FEED_URL }
 
 export function resolveNewsImageUrl(image: string): string {
   const url = new URL(image, NEWS_FEED_URL)
-  if (url.protocol !== 'https:' || url.hostname !== 'raw.githubusercontent.com') {
+  if (url.protocol !== 'https:' || url.hostname !== CONTENT_IMAGE_HOST) {
     throw new Error('News images must be hosted on raw.githubusercontent.com.')
   }
   return url.href
