@@ -1,10 +1,10 @@
 {
   "name": "mintis-launcher",
-  "productName": "Mintis",
+  "productName": "MintisClient Launcher",
   "author": "Mintis",
   "description": "A premium Minecraft launcher with instances, loaders and an in-game client",
   "private": true,
-  "version": "2.3.0",
+  "version": "2.3.1",
   "license": "MIT",
   "main": "dist-electron/main.js",
   "scripts": {
