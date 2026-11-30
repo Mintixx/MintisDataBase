@@ -29,7 +29,7 @@ export function pageList(current: number, pages: number): Array<number | '…'> 
 /** One result "bar": icon, title + author, one-line description, downloads and the action. Clicking it opens the project page. */
 function ProjectRow({ hit, onInstall, busy }: { hit: ProjectHit; onInstall: () => void; busy: boolean }) {
   return (
-    <article class="prow" role="button" tabIndex={0} onClick={() => openProject(hit.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openProject(hit.id))}>
+    <article class="prow" role="article" tabIndex={0} onClick={() => openProject(hit.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openProject(hit.id))}>
       <ProjectIcon url={hit.iconUrl} size={48} />
       <div class="prow__main">
         <h3 class="prow__title">{hit.title}{hit.author && <span class="prow__by">by {hit.author}</span>}</h3>
@@ -100,7 +100,6 @@ export function Discover() {
     }).catch((e) => { if (id === req.current) { setError(errorMessage(e)); setLoading(false) } })
   }
 
-  // Any filter change goes back to page 1 (one request, not two); a page change alone keeps the filters.
   const key = [debounced, type, mc, loader, sort, cats.join(',')].join('|')
   const lastKey = useRef(key)
   useEffect(() => {
@@ -126,7 +125,7 @@ export function Discover() {
         <div class="bh__title">
           <h1>Browse {typeLabel}</h1>
           {type !== 'modpack' && (
-            <Select class="bh__target" ariaLabel="Install into" value={discoverTarget.value ?? ''} onChange={matchInstance} options={[{ value: '', label: 'Install into…' }, ...instances.value.map((i) => ({ value: i.id, label: i.name, hint: `${i.mcVersion} ${loaderLabel(i.loader)}` }))]} />
+            <Select class="bh__target" ariaLabel="Install into" value={discoverTarget.value ?? ''} onChange={matchInstance} options={[{ value: '', label: 'Install into…' }, ...instances.value.map((i) => ({ value: i.id, label: i.name }))]} />
           )}
         </div>
         <div class="bh__right">
@@ -159,7 +158,7 @@ export function Discover() {
             <div class="bbar__ctl">
               <Select class="bbar__dd" ariaLabel="Minecraft version" align="right" value={mc ?? ''} onChange={(v) => setMc(v || null)} options={[{ value: '', label: 'Any version' }, ...releases.map((v) => ({ value: v.id, label: v.id }))]} />
               {(type === 'mod' || type === 'modpack') && (
-                <Select class="bbar__dd" ariaLabel="Loader" align="right" value={loader ?? ''} onChange={(v) => setLoader((v || null) as LoaderType | null)} options={[{ value: '', label: 'Any loader' }, ...LOADERS.filter((l) => l !== 'vanilla').map((l) => ({ value: l as string, label: loaderLabel(l) }))]} />
+                <Select class="bbar__dd" ariaLabel="Loader" align="right" value={loader ?? ''} onChange={(v) => setLoader((v || null) as LoaderType | null)} options={[{ value: '', label: 'Any loader' }, ...LOADERS.map((l) => ({ value: l, label: loaderLabel(l) }))]} />
               )}
               <Select class="bbar__dd" ariaLabel="Sort" align="right" value={sort} onChange={setSort} options={SORTS.map(([s, l]) => ({ value: s, label: l }))} />
               <div class="vtoggle" role="group" aria-label="Layout">
@@ -173,7 +172,7 @@ export function Discover() {
             {error && hits.length === 0 ? (
               <EmptyState icon={Compass} title="Couldn’t reach Modrinth" action={<Button icon={RefreshCw} onClick={() => run(page)}>Try again</Button>}>{error}</EmptyState>
             ) : loading && hits.length === 0 ? (
-              <div class="blist">{Array.from({ length: 8 }, (_, i) => <div key={i} class="prow prow--skel"><Skeleton w={48} h={48} r={12} /><div class="prow__main"><Skeleton w="35%" h={14} /><Skeleton w="70%" h={11} /></div></div>)}</div>
+              <div class="blist">{Array.from({ length: 8 }, (_, i) => <div key={i} class="prow prow--skel"><Skeleton w={48} h={48} r={12} /><div class="prow__main"><Skeleton w="35%" h={14} /><Skeleton w="75%" h={12} /></div></div>)}</div>
             ) : hits.length === 0 ? (
               <EmptyState icon={Search} title="No results">Try a different search, version or category.</EmptyState>
             ) : (
